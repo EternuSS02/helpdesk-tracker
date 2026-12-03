@@ -1,13 +1,16 @@
 import { useEffect, useState } from 'react';
 import { api } from './api';
-
-const STATUSES = ['New', 'InProgress', 'WaitingForVendor', 'Resolved', 'Closed'];
+import {STATUSES} from './constants';
+import RequestList  from './components/RequestList';
+import RequestDetail from './components/RequestDetail';
 
 export default function App() {
   const [requests, setRequests] = useState([]);
   const [status, setStatus] = useState('');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [selectedId, setSelectedId] = useState(null);
+  const [reloadKey, setReloadKey] = useState(0);
 
   const changeFilter = (value) => {
   setStatus(value);
@@ -24,7 +27,7 @@ export default function App() {
     .finally(() => { if (!ignore) setLoading(false); });
 
   return () => { ignore = true; };
-}, [status]);
+}, [status, reloadKey]);
 
   return (
     <div className="mx-auto max-w-4xl p-6">
@@ -39,25 +42,30 @@ export default function App() {
         {STATUSES.map((s) => <option key={s} value={s}>{s}</option>)}
       </select>
 
-      {loading && <p className="mt-6 text-gray-500">Loading…</p>}
-      {error && <p className="mt-6 text-red-600">Couldn't load requests: {error}</p>}
-      {!loading && !error && requests.length === 0 && (
-        <p className="mt-6 text-gray-500">No requests yet.</p>
-      )}
+     <div className="mt-6 grid gap-6 md:grid-cols-2">
+  <div>
+    {loading && <p className="text-gray-500">Loading…</p>}
+    {error && <p className="text-red-600">Couldn't load requests: {error}</p>}
+    {!loading && !error && requests.length === 0 && (
+      <p className="text-gray-500">No requests yet.</p>
+    )}
+    {requests.length > 0 && (
+      <RequestList requests={requests} selectedId={selectedId} onSelect={setSelectedId} />
+    )}
+  </div>
 
-      <ul className="mt-6 divide-y rounded border">
-        {requests.map((r) => (
-          <li key={r.id} className="flex items-center justify-between p-4">
-            <div>
-              <p className="font-medium">{r.title}</p>
-              <p className="text-sm text-gray-500">
-                {r.category} · {r.requestedBy} · {new Date(r.createdAt).toLocaleString()}
-              </p>
-            </div>
-            <span className="rounded-full bg-gray-100 px-3 py-1 text-sm">{r.status}</span>
-          </li>
-        ))}
-      </ul>
+  <div>
+    {selectedId ? (
+      <RequestDetail
+        key={selectedId}
+        id={selectedId}
+        onChanged={() => setReloadKey((k) => k + 1)}
+      />
+    ) : (
+      <p className="text-gray-500">Select a request to see its details.</p>
+    )}
+  </div>
+</div>
     </div>
   );
 }
