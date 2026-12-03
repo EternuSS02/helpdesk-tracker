@@ -3,15 +3,29 @@ using Helpdesk.Api.Dtos;
 using Helpdesk.Api.Models;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Caching.Memory;
 
 namespace Helpdesk.Api.Controllers;
 
 [ApiController]
 [Route("api/stats")]
-public class StatsController(HelpdeskDbContext db) : ControllerBase
+public class StatsController(HelpdeskDbContext db, IMemoryCache cache) : ControllerBase
 {
+    public const string CacheKey = "stats";
+
     [HttpGet]
     public async Task<StatsDto> Get()
+    {
+        var stats = await cache.GetOrCreateAsync(CacheKey, async entry =>
+        {
+            entry.AbsoluteExpirationRelativeToNow = TimeSpan.FromSeconds(60);
+            return await ComputeStats();
+        });
+
+        return stats!;
+    }
+
+    private async Task<StatsDto> ComputeStats()
     {
         var closedStatuses = new[] { RequestStatus.Resolved, RequestStatus.Closed };
         var weekAgo = DateTime.UtcNow.AddDays(-7);
