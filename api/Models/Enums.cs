@@ -4,4 +4,4 @@ public enum RequestCategory { Hardware, Printer, Software, Website, Other }
 
 public enum RequestPriority { Low, Normal, High, Urgent }
 
-public enum RequestStatus { New, InProgress, WaitingForVendro, Resolved, Closed }
+public enum RequestStatus { New, InProgress, WaitingForVendor, Resolved, Closed }
