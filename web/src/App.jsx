@@ -6,6 +6,7 @@ import RequestDetail from "./components/RequestDetail";
 import NewRequestForm from "./components/NewRequestForm";
 import Button from "./components/Button";
 import {inputClass} from "./lib/ui";
+import StatsPanel from "./components/StatsPanel";
 
 export default function App() {
   const [requests, setRequests] = useState([]);
@@ -70,6 +71,9 @@ export default function App() {
 
       <main className="mx-auto max-w-6xl px-6 py-6">
         <div className="flex items-center gap-3">
+          <div className="db-6">
+            <StatsPanel reloadKey={reloadKey} />
+          </div>
           <select
             value={status}
             onChange={(e) => changeFilter(e.target.value)}

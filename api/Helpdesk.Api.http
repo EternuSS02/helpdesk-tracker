@@ -44,3 +44,6 @@ POST {{api}}/requests
 Content-Type: application/json
 
 { "title": "", "requestedBy": "" }
+
+### Stats
+GET {{api}}/stats
