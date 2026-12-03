@@ -1,3 +1,4 @@
+import { mockApi } from './mockApi';
 async function request(path, options = {}) {
   const res = await fetch(`/api${path}`, {
     headers: { 'Content-Type': 'application/json' },
@@ -7,7 +8,7 @@ async function request(path, options = {}) {
   return res.status === 204 ? null : res.json();
 }
 
-export const api = {
+const realApi = {
   list: (status) => request(`/requests${status ? `?status=${status}` : ''}`),
   get: (id) => request(`/requests/${id}`),
   create: (data) => request('/requests', { method: 'POST', body: JSON.stringify(data) }),
@@ -16,3 +17,6 @@ export const api = {
   addComment: (id, author, body) =>
     request(`/requests/${id}/comments`, { method: 'POST', body: JSON.stringify({ author, body }) }),
 };
+
+
+export const api = import.meta.env.VITE_MOCK === 'true' ? mockApi : realApi;
