@@ -3,12 +3,13 @@ using Helpdesk.Api.Dtos;
 using Helpdesk.Api.Models;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Caching.Memory;
 
 namespace  Helpdesk.Api.Controllers;
 
 [ApiController]
 [Route("api/requests")]
-public class RequestsController(HelpdeskDbContext db) : ControllerBase
+public class RequestsController(HelpdeskDbContext db, IMemoryCache cache) : ControllerBase
 {
     [HttpGet]
     public async Task<List<RequestSummaryDto>> GetAll([FromQuery] RequestStatus? status)
@@ -59,6 +60,7 @@ public class RequestsController(HelpdeskDbContext db) : ControllerBase
 
         db.Requests.Add(request);
         await db.SaveChangesAsync();
+        cache.Remove(StatsController.CacheKey);
 
         var result = new RequestSummaryDto(
             request.Id, request.Title, request.Category, request.Priority, request.Status, request.RequestedBy, request.CreatedAt, request.ClosedAt);
@@ -88,6 +90,7 @@ public class RequestsController(HelpdeskDbContext db) : ControllerBase
             request.ClosedAt = null;  // reopening
 
         await db.SaveChangesAsync();
+        cache.Remove(StatsController.CacheKey);
         return NoContent();
     }
 
