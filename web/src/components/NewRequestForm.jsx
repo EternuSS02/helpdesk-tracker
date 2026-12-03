@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { api } from "../api";
 import { CATEGORIES, PRIORITIES } from "../constants";
+import Button from "./Button";
+import {inputClass} from "../lib/ui";
 
 const EMPTY = {
   title: "",
@@ -21,6 +23,7 @@ export default function NewRequestForm({ onCreated, onCancel }) {
   const canSubmit = form.title.trim() && form.requestedBy.trim() && !busy;
 
   const submit = async (e) => {
+    if (!canSubmit) return;
     e.preventDefault();
     setBusy(true);
     setError(null);
@@ -38,18 +41,18 @@ export default function NewRequestForm({ onCreated, onCancel }) {
   };
 
   return (
-    <form onSubmit={submit} className="space-y-4 rounded border p-5">
+    <form onSubmit={submit} className="space-y-4 rounded-lg border border-gray-200 bg-white p-5 shadow-sm">
       <h2 className="text-xl font-semibold">New request</h2>
 
       {error && <p className="text-red-600">{error}</p>}
 
       <label className="block">
         <span className="text-sm font-medium">Title</span>
-        <input
+        <input 
           value={form.title}
           onChange={update("title")}
           maxLength={200}
-          className="mt-1 w-full rounded border px-3 py-2"
+          className={`${inputClass} mt-1 w-full`}
         />
       </label>
 
@@ -59,7 +62,7 @@ export default function NewRequestForm({ onCreated, onCancel }) {
           value={form.description}
           onChange={update("description")}
           rows={4}
-          className="mt-1 w-full rounded border px-3 py-2"
+          className={`${inputClass} mt-1 w-full`}
         />
       </label>
 
@@ -69,7 +72,7 @@ export default function NewRequestForm({ onCreated, onCancel }) {
           <select
             value={form.category}
             onChange={update("category")}
-            className="mt-1 w-full rounded border px-3 py-2"
+            className={`${inputClass} mt-1 w-full`}
           >
             {CATEGORIES.map((c) => (
               <option key={c}>{c}</option>
@@ -95,24 +98,13 @@ export default function NewRequestForm({ onCreated, onCancel }) {
         <input
           value={form.requestedBy}
           onChange={update("requestedBy")}
-          className="mt-1 w-full rounded border px-3 py-2" 
+          className={`${inputClass} mt-1 w-full`}
         />
       </label>
 
       <div className="flex gap-2">
-        <button
-          disabled={!canSubmit}
-          className="rounded bg-gray-900 px-4 py-2 text-white disabled:opacity-40"
-        >
-          Create
-        </button>
-        <button
-          type="button"
-          onClick={onCancel}
-          className="rounded border px-4 py-2"
-        >
-          Cancel
-        </button>
+        <Button disabled={!canSubmit}>Create request</Button>
+        <Button type="button" variant="secondary" onClick={onCancel}>Cancel</Button>
       </div>
     </form>
   );

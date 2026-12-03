@@ -1,9 +1,11 @@
 import { useEffect, useState } from "react";
 import { api } from "./api";
-import { STATUSES } from "./constants";
+import { STATUSES, STATUS_LABELS } from "./constants";
 import RequestList from "./components/RequestList";
 import RequestDetail from "./components/RequestDetail";
 import NewRequestForm from "./components/NewRequestForm";
+import Button from "./components/Button";
+import {inputClass} from "./lib/ui";
 
 export default function App() {
   const [requests, setRequests] = useState([]);
@@ -13,6 +15,7 @@ export default function App() {
   const [selectedId, setSelectedId] = useState(null);
   const [reloadKey, setReloadKey] = useState(0);
   const [showForm, setShowForm] = useState(false);
+  const [drafts, setDrafts] = useState({});
 
   const handleCreated = (created) => {
     setShowForm(false);
@@ -52,69 +55,86 @@ export default function App() {
   }, [status, reloadKey]);
 
   return (
-    <div className="mx-auto max-w-6xl p-6">
-      <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-semibold">Helpdesk</h1>
-        <button
-          onClick={() => setShowForm(true)}
-          className="rounded bg-gray-900 px-4 py-2 text-white"
-        >
-          New request
-        </button>
-      </div>
+    <div className="min-h-screen bg-gray-50">
+      <header className="border-b border-gray-200 bg-white">
+        <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
+          <h1 className="text-lg font-semibold text-gray-900">Helpdesk</h1>
+          <Button
+            onClick={() => setShowForm(true)}
+            className="rounded-md bg-gray-900 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-gray-700"
+          >
+            New request
+          </Button>
+        </div>
+      </header>
 
-      <select
-        value={status}
-        onChange={(e) => changeFilter(e.target.value)}
-        className="mt-4 rounded border px-3 py-2"
-      >
-        <option value="">All statuses</option>
-        {STATUSES.map((s) => (
-          <option key={s} value={s}>
-            {s}
-          </option>
-        ))}
-      </select>
-
-      <div className="mt-6 grid gap-6 md:grid-cols-2">
-        {/* Left column: the list */}
-        <div>
-          {loading && <p className="text-gray-500">Loading…</p>}
-          {error && (
-            <p className="text-red-600">Couldn't load requests: {error}</p>
-          )}
-          {!loading && !error && requests.length === 0 && (
-            <p className="text-gray-500">No requests yet.</p>
-          )}
-          {requests.length > 0 && (
-            <RequestList
-              requests={requests}
-              selectedId={selectedId}
-              onSelect={handleSelect}
-            />
+      <main className="mx-auto max-w-6xl px-6 py-6">
+        <div className="flex items-center gap-3">
+          <select
+            value={status}
+            onChange={(e) => changeFilter(e.target.value)}
+            className={inputClass}
+          >
+            <option value="">All statuses</option>
+            {STATUSES.map((s) => (
+              <option key={s} value={s}>
+                {STATUS_LABELS[s]}
+              </option>
+            ))}
+          </select>
+          {!loading && !error && (
+            <span className="text-sm text-gray-500">
+              {requests.length} {requests.length === 1 ? "request" : "requests"}
+            </span>
           )}
         </div>
 
-        {/* Right column: the form, a ticket's details, or a hint */}
-        <div>
-          {showForm ? (
-            <NewRequestForm
-              onCreated={handleCreated}
-              onCancel={() => setShowForm(false)}
-            />
-          ) : selectedId ? (
-            <RequestDetail
-              key={selectedId}
-              id={selectedId}
-              onChanged={() => setReloadKey((k) => k + 1)}
-            />
-          ) : (
-            <p className="text-gray-500">
-              Select a request to see its details.
-            </p>
-          )}
+        <div className="mt-4 grid gap-6 md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+          <div>
+            {loading && <p className="text-sm text-gray-500">Loading…</p>}
+            {error && (
+              <p className="text-sm text-red-600">
+                Couldn't load requests: {error}
+              </p>
+            )}
+            {!loading && !error && requests.length === 0 && (
+              <p className="rounded-lg border border-dashed border-gray-300 p-8 text-center text-sm text-gray-500">
+                No requests here yet.
+              </p>
+            )}
+            {requests.length > 0 && (
+              <RequestList
+                requests={requests}
+                selectedId={selectedId}
+                onSelect={handleSelect}
+              />
+            )}
+          </div>
+
+          <div>
+            {showForm ? (
+              <NewRequestForm
+                onCreated={handleCreated}
+                onCancel={() => setShowForm(false)}
+              />
+            ) : selectedId ? (
+              <RequestDetail
+                key={selectedId}
+                id={selectedId}
+                draft={drafts[selectedId] ?? ""}
+                onDraftChange={(text) =>
+                  setDrafts((d) => ({ ...d, [selectedId]: text }))
+                }
+                onChanged={() => setReloadKey((k) => k + 1)}
+              />
+            ) : (
+              <p className="rounded-lg border border-dashed border-gray-300 p-8 text-center text-sm text-gray-500">
+                Select a request to see its details.
+              </p>
+            )}
+          </div>
         </div>
-      </div>
+      </main>
     </div>
   );
 }
