@@ -1,6 +1,46 @@
-@Helpdesk.Api_HostAddress = http://localhost:5056
+@api = http://localhost:5056/api
 
-GET {{Helpdesk.Api_HostAddress}}/weatherforecast/
-Accept: application/json
+### Create a request
+POST {{api}}/requests
+Content-Type: application/json
 
-###
+{
+  "title": "Printer on 2nd floor not scanning to email",
+  "description": "Scan button shows an SMTP error.",
+  "category": "Printer",
+  "priority": "High",
+  "requestedBy": "Anna"
+}
+
+### List all requests
+GET {{api}}/requests
+
+### List only new ones
+GET {{api}}/requests?status=New
+
+### One request with comments and history
+GET {{api}}/requests/1
+
+### Start working on it
+PATCH {{api}}/requests/1/status
+Content-Type: application/json
+
+{ "status": "InProgress", "changedBy": "Kacper" }
+
+### Resolve it
+PATCH {{api}}/requests/1/status
+Content-Type: application/json
+
+{ "status": "Resolved", "changedBy": "Kacper" }
+
+### Add a comment
+POST {{api}}/requests/1/comments
+Content-Type: application/json
+
+{ "author": "Kacper", "body": "Scan-to-email password had expired, updated it." }
+
+### Should fail with 400 (validation)
+POST {{api}}/requests
+Content-Type: application/json
+
+{ "title": "", "requestedBy": "" }
