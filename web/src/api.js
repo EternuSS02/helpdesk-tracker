@@ -16,6 +16,7 @@ const realApi = {
     request(`/requests/${id}/status`, { method: 'PATCH', body: JSON.stringify({ status, changedBy }) }),
   addComment: (id, author, body) =>
     request(`/requests/${id}/comments`, { method: 'POST', body: JSON.stringify({ author, body }) }),
+  stats: () => request('/stats'),
 };
 
 
